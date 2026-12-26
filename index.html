@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geneva Drive 3D — Interactive Physics Exhibition</title>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D Geneva Drive Mechanism"></div>
+
+  <!-- Minimal top-left title + live status badge -->
+  <header class="hud-title">
+    <div class="eyebrow">Physics Exhibition · Interactive 3D Mechanism</div>
+    <h1>Geneva Drive <span class="badge-slot" id="slotBadge">4-SLOT</span></h1>
+    <div class="phase-row">
+      <span class="phase-pill dwell" id="phasePill">
+        <span class="phase-dot"></span>
+        <span id="phaseLabel">DWELL · LOCKED</span>
+      </span>
+      <span class="hint-text">Drag crank in 3D · Orbit view · Scroll to zoom</span>
+    </div>
+  </header>
+
+  <!-- Top-right quick utility bar -->
+  <div class="hud-actions">
+    <button class="icon-btn active" id="toggleGraphsBtn" title="Toggle Kinematics Graphs (G)">Graphs</button>
+    <button class="icon-btn active" id="togglePanelBtn" title="Toggle Controls Panel (C)">Controls</button>
+    <button class="icon-btn" id="infoBtn" title="Physics & Working Principle">Principle</button>
+    <button class="icon-btn" id="fullscreenBtn" title="Fullscreen Kiosk Mode (F)">⛶</button>
+  </div>
+
+  <!-- Bottom-left live kinematics oscilloscope -->
+  <section class="glass graph-card" id="graphCard" aria-label="Angular velocity and acceleration graphs">
+    <div class="card-head">
+      <span class="card-title">Kinematics · ω₂ &amp; α₂ vs θ</span>
+      <span class="mini-legend">
+        <i class="swatch cyan"></i>ω₂/ω₁
+        <i class="swatch amber"></i>α₂/ω₁²
+      </span>
+    </div>
+    <canvas id="kinematicsChart" width="440" height="170"></canvas>
+    <div class="graph-foot">
+      <span id="peakOmegaStat">Peak ω₂/ω₁ = 2.41×</span>
+      <span id="engageWindowStat">Engage: 135°–225° (90°)</span>
+    </div>
+  </section>
+
+  <!-- Right collapsible exhibition inspector drawer -->
+  <aside class="glass inspector" id="inspectorPanel" aria-label="Mechanism controls and telemetry">
+    <div class="section">
+      <div class="telemetry-grid">
+        <div class="metric">
+          <div class="m-label">Input θ</div>
+          <div class="m-value" id="valTheta">0.0<span class="unit">°</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Output φ</div>
+          <div class="m-value" id="valPhi">0.0<span class="unit">°</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">ω₂ / ω₁</div>
+          <div class="m-value accent-cyan" id="valOmega">0.00<span class="unit">×</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Dwell Ratio</div>
+          <div class="m-value accent-amber" id="valDwell">75<span class="unit">%</span></div>
+        </div>
+      </div>
+      <div class="phase-progress">
+        <div class="progress-bar" id="phaseProgressBar"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-label">Geneva Wheel Slots (N)</div>
+      <div class="pill-group" id="slotButtons">
+        <button data-n="3">3</button>
+        <button data-n="4" class="active">4</button>
+        <button data-n="5">5</button>
+        <button data-n="6">6</button>
+        <button data-n="8">8</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-label">Exhibition Finish</div>
+      <div class="theme-group" id="themeButtons">
+        <button data-theme="brass" class="active">
+          <span class="swatch-pair"><i style="background:#41607c"></i><i style="background:#d9b366"></i></span>
+          Brass
+        </button>
+        <button data-theme="cnc">
+          <span class="swatch-pair"><i style="background:#295f78"></i><i style="background:#8b6ae8"></i></span>
+          CNC Lab
+        </button>
+        <button data-theme="obsidian">
+          <span class="swatch-pair"><i style="background:#3b4048"></i><i style="background:#c97349"></i></span>
+          Copper
+        </button>
+      </div>
+    </div>
+
+    <div class="section sliders">
+      <div class="slider-row">
+        <div class="slider-head">
+          <label for="angleSlider">Manual Crank Angle</label>
+          <strong id="angleSliderVal">0°</strong>
+        </div>
+        <input id="angleSlider" type="range" min="0" max="360" step="0.5" value="0" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head">
+          <label for="explodeSlider">Exploded View</label>
+          <strong id="explodeSliderVal">0%</strong>
+        </div>
+        <input id="explodeSlider" type="range" min="0" max="100" step="1" value="0" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-label">Overlays &amp; Inspection</div>
+      <div class="toggle-grid">
+        <label class="toggle"><input id="chkPath" type="checkbox" checked /><span>Pin path</span></label>
+        <label class="toggle"><input id="chkVectors" type="checkbox" checked /><span>Vectors</span></label>
+        <label class="toggle"><input id="chkXray" type="checkbox" /><span>X-Ray</span></label>
+        <label class="toggle"><input id="chkOrbit" type="checkbox" /><span>Auto-orbit</span></label>
+        <label class="toggle"><input id="chkReverse" type="checkbox" /><span>Reverse</span></label>
+        <label class="toggle"><input id="chkSound" type="checkbox" /><span>Sound FX</span></label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-center sleek transport & camera preset dock -->
+  <nav class="glass dock" aria-label="Simulation playback and camera presets">
+    <button class="btn-primary" id="playBtn" title="Play / Pause (Space)">❚❚ Pause</button>
+    <button class="btn-soft" id="oneRevBtn" title="Run exactly one driver revolution">↻ 1 Rev</button>
+    <button class="btn-soft" id="stepPhaseBtn" title="Jump to next engagement / dwell phase">↦ Phase</button>
+    <button class="btn-soft" id="resetBtn" title="Reset angle (R)">↺</button>
+
+    <div class="dock-sep"></div>
+
+    <div class="speed-control">
+      <span class="speed-lbl" id="speedLabel">0.8×</span>
+      <input id="speedSlider" type="range" min="0.1" max="2.5" step="0.05" value="0.8" aria-label="Input rotation speed" />
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <div class="cam-group" id="camButtons">
+      <button data-cam="hero" class="active" title="Hero 3/4 view (1)">Hero</button>
+      <button data-cam="top" title="Top kinematic view (2)">Top</button>
+      <button data-cam="macro" title="Close-up locking arc (3)">Lock</button>
+      <button data-cam="side" title="Side profile elevation (4)">Side</button>
+    </div>
+  </nav>
+
+  <!-- Working Principle & Exhibition Notes modal -->
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="glass modal-card">
+      <button class="modal-close" id="closeInfoBtn" aria-label="Close">✕</button>
+      <div class="eyebrow">Physics Exhibition Reference</div>
+      <h2 id="modalHeading">How the External Geneva Drive Works</h2>
+      <p>
+        A <strong>Geneva drive</strong> (or <em>Maltese cross mechanism</em>) converts continuous rotary motion from the driving crank into precise <strong>intermittent rotary indexing</strong> on the driven slotted wheel.
+      </p>
+      <div class="formula-box">
+        <div><strong>Index step:</strong> Δφ = 360° / N &nbsp;&nbsp;(for N = <span id="modN">4</span>: <span id="modIdx">90°</span>)</div>
+        <div><strong>Center-to-crank ratio:</strong> n = d / r = 1 / sin(π / N) = <span id="modRatio">1.414</span></div>
+        <div><strong>Engagement window:</strong> 180° − 360° / N = <span id="modEng">90°</span></div>
+        <div><strong>Dwell fraction:</strong> (180° + 360° / N) / 360° = <span id="modDwell">75%</span></div>
+      </div>
+      <p>
+        <strong>Zero-impact tangential entry:</strong> The crank radius is sized so the roller pin is perpendicular to the radial slot at the exact instant of entry and exit. This makes the wheel start and stop from zero angular velocity (ω₂ = 0).
+      </p>
+      <p>
+        <strong>Positive mechanical locking:</strong> While the pin travels outside the slot (dwell), the machined <em>C-shaped locking crescent</em> nests precisely inside the matching concave arc on the Geneva wheel, physically preventing unintended rotation.
+      </p>
+      <p class="apps">
+        <strong>Real-world uses:</strong> 35 mm cinema film projectors · CNC automatic tool changers · Watchmaking Geneva stops · Automated bottling &amp; PCB pick-and-place indexing tables.
+      </p>
+      <p class="keys-hint">
+        Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>R</kbd> Reset · <kbd>E</kbd> Explode · <kbd>G</kbd> Graphs · <kbd>1–4</kbd> Camera · <kbd>F</kbd> Fullscreen
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
